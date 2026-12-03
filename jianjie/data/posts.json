@@ -1,9 +1,14 @@
 {
-  "generated": "2026-11-20T01:38:57",
+  "generated": "2026-12-03T20:25:28",
   "feed": "https://muyudada.dpdns.org/atom.xml",
   "home": "https://muyudada.dpdns.org/",
   "title": "Muyuの小窝",
   "items": [
+    {
+      "title": "把博客搬进 3D 小屋：从零改造一个 Three.js 房间",
+      "url": "https://muyudada.dpdns.org/posts/3d-interactive-room/",
+      "date": "2026-12-03T00:00:00.000Z"
+    },
     {
       "title": "在 Astro 博客里实现 iOS 实况照片，顺手把动态图片墙改成九宫格",
       "url": "https://muyudada.dpdns.org/posts/astro-live-photo-and-gallery/",
