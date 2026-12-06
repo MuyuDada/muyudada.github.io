@@ -1,0 +1,48 @@
+{
+  "generated": "2026-12-06T14:49:17",
+  "source": "https://github.com/MuyuDada?tab=repositories&per_page=100",
+  "username": "MuyuDada",
+  "repoTotal": 23,
+  "items": [
+    {
+      "name": "JavaScript",
+      "repoCount": 9,
+      "color": "#f1e05a"
+    },
+    {
+      "name": "HTML",
+      "repoCount": 3,
+      "color": "#e34c26"
+    },
+    {
+      "name": "TypeScript",
+      "repoCount": 3,
+      "color": "#3178c6"
+    },
+    {
+      "name": "C",
+      "repoCount": 2,
+      "color": "#555555"
+    },
+    {
+      "name": "Astro",
+      "repoCount": 1,
+      "color": "#ff5a03"
+    },
+    {
+      "name": "C++",
+      "repoCount": 1,
+      "color": "#f34b7d"
+    },
+    {
+      "name": "Python",
+      "repoCount": 1,
+      "color": "#3572A5"
+    },
+    {
+      "name": "Shell",
+      "repoCount": 1,
+      "color": "#89e051"
+    }
+  ]
+}

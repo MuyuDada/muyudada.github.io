@@ -69,44 +69,45 @@ const LANGUAGE_COLORS: Record<string, string> = {
   'Jupyter Notebook': '#DA5B0B',
 }
 
-interface RepoItem {
-  language?: string | null
-  stargazers_count?: number
-}
+/**
 
-/** 从仓库列表聚合语言分布（按仓库数量排序，取前 6） */
-function aggregateLanguages(repos: RepoItem[]): TopLanguage[] {
-  const counter = new Map<string, { repoCount: number; stars: number }>()
-  for (const repo of repos) {
-    const name = repo.language
-    if (!name) continue
-    const prev = counter.get(name) || { repoCount: 0, stars: 0 }
-    counter.set(name, {
-      repoCount: prev.repoCount + 1,
-      stars: prev.stars + (repo.stargazers_count || 0),
+/**
+ * 语言分布快照（tools/sync-langs.mjs 生成，随仓库一起部署）。
+ *
+ * 之所以不再直连 api.github.com：未认证的 REST API 限流 60 次/小时且按出口
+ * IP 计，撞上限流时卡片只剩一个空圆环。静态快照零限流、零延迟，
+ * 只有快照缺失时才回落到实时接口。
+ */
+async function getLanguagesFromSnapshot(): Promise<TopLanguage[]> {
+  try {
+    const res = await axios.get(`${import.meta.env.BASE_URL}muyu-langs.json`, {
+      timeout: 8_000,
     })
+    const items = (res.data?.items || []) as Array<{
+      name?: string
+      repoCount?: number
+      color?: string
+    }>
+    return items
+      .filter((it) => it?.name)
+      .map((it) => ({
+        name: it.name as string,
+        color: it.color || LANGUAGE_COLORS[it.name as string] || '#8b949e',
+        repoCount: Number(it.repoCount) || 0,
+        stars: 0,
+      }))
+  } catch {
+    return []
   }
-  return [...counter.entries()]
-    .sort((a, b) => b[1].repoCount - a[1].repoCount)
-    .slice(0, 6)
-    .map(([name, stat]) => ({
-      name,
-      color: LANGUAGE_COLORS[name] || '#8b949e',
-      repoCount: stat.repoCount,
-      stars: stat.stars,
-    }))
 }
 
 /** 获取 GitHub 贡献统计（贡献日历 + 语言分布） */
 export async function getGitHubStats(): Promise<GitHubStatsResponse> {
-  const [contribRes, reposRes] = await Promise.allSettled([
+  const [contribRes, langRes] = await Promise.allSettled([
     axios.get(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`, {
       timeout: 12_000,
     }),
-    axios.get(`https://api.github.com/users/${USERNAME}/repos`, {
-      timeout: 12_000,
-      params: { per_page: 100, sort: 'pushed' },
-    }),
+    getLanguagesFromSnapshot(),
   ])
 
   const days: ContributionDay[] = []
@@ -129,9 +130,7 @@ export async function getGitHubStats(): Promise<GitHubStatsResponse> {
   }
 
   const topLanguages =
-    reposRes.status === 'fulfilled' && Array.isArray(reposRes.value.data)
-      ? aggregateLanguages(reposRes.value.data as RepoItem[])
-      : []
+    langRes.status === 'fulfilled' && Array.isArray(langRes.value) ? langRes.value : []
 
   if (!days.length && !topLanguages.length) {
     return {

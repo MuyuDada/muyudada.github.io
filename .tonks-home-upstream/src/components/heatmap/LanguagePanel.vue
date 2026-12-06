@@ -15,7 +15,8 @@ const available = ref(true)
 onMounted(async () => {
   try {
     const res = await getGitHubStats()
-    if (res.success && !res.error) {
+    // 只有真的拿到语言数据才算可用，否则不要留一个空圆环
+    if (res.success && res.topLanguages.length) {
       languages.value = res.topLanguages
     } else {
       available.value = false
@@ -123,7 +124,7 @@ const option = computed(() => {
     class="interactive-card-outline w-[clamp(200px,16vw,260px)] p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     role="link"
     tabindex="0"
-    aria-label="打开 DrTonks 的 GitHub 主页"
+    aria-label="打开 Muyu 的 GitHub 主页"
     @click="openGitHub"
     @keydown.enter.prevent="openGitHub"
   >
@@ -164,7 +165,7 @@ const option = computed(() => {
       v-else
       class="flex items-center justify-center h-[160px] text-[11px] text-muted-foreground"
     >
-      GitHub 未配置
+      语言数据暂不可用
     </div>
   </Card>
 </template>

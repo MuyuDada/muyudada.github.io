@@ -57,8 +57,8 @@ function main() {
     console.log("已同步根 404.html");
   }
 
-  // 3. 刷新文章 / 项目快照（失败不阻断部署，页面会读上一版快照）
-  for (const script of ["sync-posts.mjs", "sync-projects.mjs"]) {
+  // 3. 刷新文章 / 项目 / 语言快照（失败不阻断部署，页面会读上一版快照）
+  for (const script of ["sync-posts.mjs", "sync-projects.mjs", "sync-langs.mjs"]) {
     try {
       run("node", [join(HERE, script)], ROOT);
     } catch (err) {

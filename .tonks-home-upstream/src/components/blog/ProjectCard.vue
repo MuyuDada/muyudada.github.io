@@ -31,7 +31,7 @@ defineProps<{ project: FeaturedProject }>()
       <div class="flex-1 min-w-0">
         <h3 class="text-sm font-semibold text-foreground line-clamp-2 leading-tight">
           <a
-            href="https://blog.tonks.top/projects/"
+            href="https://muyudada.dpdns.org/projects/"
             target="_blank"
             rel="noopener noreferrer"
             class="after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"

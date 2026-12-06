@@ -15,7 +15,7 @@ const accentColor = props.timeline.color || 'hsl(var(--secondary))'
     <!-- 标题 -->
     <h3 class="text-sm font-semibold text-foreground leading-tight pr-1">
       <a
-        href="https://blog.tonks.top/timeline/"
+        href="https://muyudada.dpdns.org/archive/"
         target="_blank"
         rel="noopener noreferrer"
         class="after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"

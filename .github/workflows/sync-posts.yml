@@ -1,8 +1,14 @@
-name: 同步博客文章快照
+name: 同步主页数据快照
 
-# jianjie（tonks 版主页）的「我的最新动态」卡片读的是本地快照 jianjie/muyu-posts.json，
-# 构建源在 .tonks-home-upstream/public/muyu-posts.json。
-# 博客站点没开 CORS，浏览器无法直接跨域抓 atom.xml，所以只能在这里定时同步。
+# jianjie（tonks 版主页）的几张卡片读的都是本地快照：
+#   jianjie/muyu-posts.json      「我的最新动态」文章标签页
+#   jianjie/muyu-projects.json   「我的最新动态」项目标签页
+#   jianjie/muyu-langs.json      「最近在鼓捣什么」语言分布
+# 构建源在 .tonks-home-upstream/public/ 下，两边内容一致。
+#
+# 为什么要快照：
+#   1. 博客站点没开 CORS，浏览器无法直接跨域抓 atom.xml / projects 页面
+#   2. api.github.com 未认证限流 60 次/小时且按出口 IP 计，撞上限流语言卡片会空
 #
 # 顺带一提：GitHub Pages 是 legacy 构建（source=main/，非 Actions 部署），
 # 所以本 workflow 不会影响站点发布，只是往 main 提交一次快照文件。
@@ -19,7 +25,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sync-posts
+  group: sync-snapshots
   cancel-in-progress: false
 
 jobs:
@@ -34,17 +40,37 @@ jobs:
         with:
           node-version: '20'
 
+      # 三个脚本各自独立，某个失败不影响其他；任一失败则整体标记失败以便发现
       - name: 同步文章快照
+        id: posts
+        continue-on-error: true
         run: node tools/sync-posts.mjs
+
+      - name: 同步项目快照
+        id: projects
+        continue-on-error: true
+        run: node tools/sync-projects.mjs
+
+      - name: 同步语言快照
+        id: langs
+        continue-on-error: true
+        run: node tools/sync-langs.mjs
 
       - name: 有变化则提交
         run: |
-          if git diff --quiet -- .tonks-home-upstream/public/muyu-posts.json jianjie/muyu-posts.json; then
+          FILES=".tonks-home-upstream/public/muyu-posts.json jianjie/muyu-posts.json .tonks-home-upstream/public/muyu-projects.json jianjie/muyu-projects.json .tonks-home-upstream/public/muyu-langs.json jianjie/muyu-langs.json"
+          if git diff --quiet -- $FILES; then
             echo "快照无变化，跳过提交。"
-            exit 0
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add $FILES
+            git commit -m "chore(snapshots): 自动同步主页数据快照"
+            git push
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .tonks-home-upstream/public/muyu-posts.json jianjie/muyu-posts.json
-          git commit -m "chore(posts): 自动同步博客文章快照"
-          git push
+
+      - name: 汇总失败项
+        if: steps.posts.outcome == 'failure' || steps.projects.outcome == 'failure' || steps.langs.outcome == 'failure'
+        run: |
+          echo "文章: ${{ steps.posts.outcome }} / 项目: ${{ steps.projects.outcome }} / 语言: ${{ steps.langs.outcome }}"
+          exit 1
