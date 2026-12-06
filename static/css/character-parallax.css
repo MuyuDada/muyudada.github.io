@@ -1,0 +1,30 @@
+/* 前景人物层：透明 PNG 覆盖在主页原有随机壁纸之上 */
+.character-parallax {
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	z-index: 0;
+	pointer-events: none;
+}
+.character-parallax-image {
+	position: absolute;
+	inset: -2.5%;
+	background-image: url("https://jsd.cdn.noisework.cn/gh/rcy1314/my-photo@master/20230227/人物5.34tnn2jnn1q0.png");
+	background-repeat: no-repeat;
+	background-position: right 8% center;
+	background-size: auto min(92vh, 920px);
+	filter: drop-shadow(0 18px 55px rgba(0, 0, 0, .24));
+	will-change: transform;
+}
+@media (max-width: 900px) {
+	.character-parallax-image {
+		background-position: right -15vw center;
+		background-size: auto 76vh;
+	}
+}
+@media (max-width: 620px), (pointer: coarse) {
+	.character-parallax-image { background-position: right -34vw bottom; background-size: auto 58vh; opacity: .5; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.character-parallax-image { will-change: auto; }
+}

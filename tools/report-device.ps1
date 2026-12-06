@@ -70,8 +70,10 @@ param(
 # --------------------------- 需要配置的地址与口令 ---------------------------
 # Worker 的上报地址。
 # 不要用 *.workers.dev —— 该域名在部分网络下会被 DNS 污染，解析到不可达的 IP，
-# 表现为「关掉代理就上报失败」。走自己的 Cloudflare 自定义域名即可。
-$Endpoint = "https://muyuhome.cc.cd/api/device/report"
+# 表现为「关掉代理就上报失败」。这里和博客同域（muyudada.dpdns.org），
+# 少一个域名要解析，也不再多一次 TLS 握手。
+# 2026-11 起原 muyuhome.cc.cd 那条自定义域名不再使用。
+$Endpoint = "https://muyudada.dpdns.org/api/device/report"
 
 # 上报口令：必须与 Worker 的 REPORT_TOKEN 一致。
 # 这个仓库是公开的，所以口令不要写死在这里，按下面的顺序查找：
@@ -82,6 +84,21 @@ $Token = ""
 # ---------------------------------------------------------------------------
 
 $ErrorActionPreference = "Stop"
+
+# --------------------------- TLS 版本 ---------------------------
+# PowerShell 5.1 的 .NET Framework 默认只协商 TLS 1.0，而 Cloudflare 与 GitHub
+# 早已只用 TLS 1.2+。表现就是「未能为 SSL/TLS 安全通道建立信任关系」这种看起来
+# 像证书问题、实际是协议版本对不上的报错。显式打开 1.2（有 1.3 就一并开）。
+try {
+    [Net.ServicePointManager]::SecurityProtocol =
+        [Net.SecurityProtocolType]'Tls12, Tls13'
+} catch {
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    } catch {
+        # 极老的运行时上连 Tls12 枚举都没有，交给系统默认，不阻断启动
+    }
+}
 
 # --------------------------- 本地运行日志 ---------------------------
 # 计划任务是无窗口运行的，出问题时光看控制台什么都留不下 —— 之前上报连续失败
@@ -504,6 +521,7 @@ function Send-DeviceStatus {
         reportedAt  = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
     } | ConvertTo-Json -Compress
 
+    $primaryOk = $false
     try {
         $response = Invoke-RestMethod -Uri $Endpoint -Method Post `
             -Headers @{ "X-Report-Token" = $Token } `
@@ -514,12 +532,10 @@ function Send-DeviceStatus {
         if ($response.success) {
             Write-Host ("[{0}] 已上报: {1} / {2}" -f (Get-Date -Format "HH:mm:ss"), $state, $appName) -ForegroundColor Green
             Write-ReporterLog ("已上报: {0} / {1} ({2})" -f $state, $appName, $fg.ProcessName)
-            Write-Snapshot -Payload $payload
-            return $true
+            $primaryOk = $true
         } else {
             Write-Host ("[{0}] 上报被拒绝: {1}" -f (Get-Date -Format "HH:mm:ss"), ($response | ConvertTo-Json -Compress)) -ForegroundColor Yellow
             Write-ReporterLog ("上报被拒绝: {0}" -f ($response | ConvertTo-Json -Compress)) "WARN"
-            return $false
         }
     } catch {
         # 尽量把 Worker 返回的正文也取出来。Cloudflare 的 500 正文里才有真正的原因
@@ -537,8 +553,24 @@ function Send-DeviceStatus {
 
         Write-Host ("[{0}] 上报失败: {1}" -f (Get-Date -Format "HH:mm:ss"), $detail) -ForegroundColor Red
         Write-ReporterLog ("上报失败: {0}" -f $detail) "ERROR"
-        return $false
     }
+
+    # 快照写入**不再取决于主通道是否成功**。
+    #
+    # 这里曾经是「主通道 success 之后才写 gist」，看起来省事，实际把两条通道的
+    # 命运绑在了一起：Cloudflare 那一段一旦连不上（自定义域名解析异常、TLS 握手被
+    # 中间盒打断……），gist 也就跟着不再更新，备用通道等于从未存在。2026-11-23
+    # 晚上就是这样——主通道连续报 TLS 失败，快照停在最后一次成功的那一秒，
+    # 页面上两张牌同时变「离线」。
+    #
+    # 备用通道的全部意义就是「主通道挂了还有一份」，所以它必须自己走自己的路。
+    # 写入频率仍由 SnapshotIntervalSeconds 节流，主通道失败时的每轮重试不会放大请求量。
+    $snapshotOk = Write-Snapshot -Payload $payload
+    if ($snapshotOk -and -not $primaryOk) {
+        Write-ReporterLog "主通道不可用，快照已单独写入 Gist（备用通道仍有效）" "INFO"
+    }
+
+    return $primaryOk
 }
 
 # =============================================================================
@@ -594,6 +626,8 @@ Write-Host "  按 Ctrl+C 停止。" -ForegroundColor DarkGray
 $lastSignature = ""
 $lastTitle = ""
 $lastSentAt = [datetime]::MinValue
+# 连续失败次数：主通道挂掉时用来做退避，别每 15 秒撞一次、把日志刷成一片红
+$failStreak = 0
 
 while ($true) {
     $fg = Get-ForegroundWindowInfo
@@ -635,9 +669,21 @@ while ($true) {
             $lastSignature = $signature
             $lastTitle = $fg.Title
             $lastSentAt = $now
+            $failStreak = 0
+        } else {
+            # 上报失败不更新 lastSignature / lastSentAt，下一轮还会重试 ——
+            # 否则网络恢复后要等满一个心跳（5~10 分钟）才重新上报。
+            $failStreak++
         }
-        # 上报失败不更新 lastSignature，下一轮会重试
     }
 
-    Start-Sleep -Seconds $PollSeconds
+    # 失败退避：15s → 30s → 45s → 60s 封顶。
+    # 主通道曾经连续几十分钟不可用，按 15 秒重试就是每小时 240 条一样的错误日志，
+    # 真正的线索全被埋掉了；退避之后同样的时长只留十几条，且恢复后的最坏延迟
+    # 也只有 1 分钟，比心跳本身短得多。
+    $sleepSeconds = $PollSeconds
+    if ($failStreak -gt 0) {
+        $sleepSeconds = [Math]::Min(60, $PollSeconds * $failStreak)
+    }
+    Start-Sleep -Seconds $sleepSeconds
 }

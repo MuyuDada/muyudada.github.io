@@ -1,0 +1,38 @@
+{
+  "url": "https://muyudada.github.io/jianjie/",
+  "name": "Muyu",
+  "tagline": "永远相信美好的事情即将发生",
+  "description": "Muyu 的个人主页，记录个人动态、编程项目与生活。",
+  "image": "https://muyudada.github.io/jianjie/static/img/avatar.png",
+  "sameAs": [
+    "https://github.com/muyudada",
+    "https://muyudada.dpdns.org/"
+  ],
+  "links": [
+    {
+      "title": "博客文章",
+      "url": "https://muyudada.dpdns.org/",
+      "description": "按分类和标签浏览技术笔记、学习记录与生活随笔。"
+    },
+    {
+      "title": "项目作品",
+      "url": "https://github.com/muyudada?tab=repositories",
+      "description": "浏览项目说明、技术栈及公开源码链接。"
+    },
+    {
+      "title": "个人时间线",
+      "url": "https://github.com/muyudada",
+      "description": "记录学习、项目和生活中的经历。"
+    },
+    {
+      "title": "旅行相册",
+      "url": "https://muyuimg.cc.cd/",
+      "description": "查看旅行照片与生活留影。"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/muyudada",
+      "description": "公开代码仓库与开发活动。"
+    }
+  ]
+}

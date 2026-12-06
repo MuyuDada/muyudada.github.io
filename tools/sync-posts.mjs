@@ -1,28 +1,33 @@
 #!/usr/bin/env node
 /**
- * 同步博客文章快照 → jianjie/data/posts.json
+ * 同步博客文章快照 → tonks 版主页的「我的最新动态」卡片
  *
- * 背景：主页 2 的「最新文章」卡片读的是本地快照 jianjie/data/posts.json，
- * 而不是直接抓博客的 atom.xml。原因是博客站点没有开放 CORS
- * （实测 atom.xml / rss.xml 响应里都没有 Access-Control-Allow-Origin），
- * 浏览器从 muyudada.github.io 跨域抓 muyudada.dpdns.org 会被拦掉。
+ * 背景：博客站点没有开放 CORS（实测 atom.xml / rss.xml 响应里都没有
+ * Access-Control-Allow-Origin），浏览器从 muyudada.github.io 跨域抓
+ * muyudada.dpdns.org 会被拦掉。
  *
  * 所以这里做「构建期快照」：由 GitHub Actions 定时跑本脚本，把 atom.xml
  * 解析成 JSON 落进仓库，页面再同源读取，既没有 CORS 问题也不用每次访问
  * 都下载 1.2MB 的 XML。
+ *
+ * 输出两处：
+ *   public/muyu-posts.json   —— 构建源（.tonks-home-upstream 的 public 目录）
+ *   jianjie/muyu-posts.json  —— 已部署产物，同步更新免去重新构建
  *
  * 用法：
  *   node tools/sync-posts.mjs          # 拉取并写入快照
  *   node tools/sync-posts.mjs --check  # 只检查是否需要更新（有变化则退出码 1）
  */
 
-import { writeFileSync, readFileSync, existsSync } from "node:fs";
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
-const OUT = join(ROOT, "jianjie", "data", "posts.json");
+const OUT = join(ROOT, ".tonks-home-upstream", "public", "muyu-posts.json");
+/** 已部署目录里的副本（存在才写） */
+const DEPLOYED = join(ROOT, "jianjie", "muyu-posts.json");
 
 const FEED_URL = "https://muyudada.dpdns.org/atom.xml";
 const HOME = "https://muyudada.dpdns.org/";
@@ -147,7 +152,13 @@ async function main() {
   }
 
   const before = prev ? prev.items.length : 0;
-  writeFileSync(OUT, JSON.stringify(next, null, 2) + "\n", "utf8");
+  const payload = JSON.stringify(next, null, 2) + "\n";
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, payload, "utf8");
+  // 已部署目录存在时同步刷新，省掉一次重新构建
+  if (existsSync(dirname(DEPLOYED))) {
+    writeFileSync(DEPLOYED, payload, "utf8");
+  }
   console.log(`已更新快照：${before} 篇 → ${items.length} 篇`);
   console.log("最新三篇：");
   items.slice(0, 3).forEach((p, i) => {

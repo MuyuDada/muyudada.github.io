@@ -1,0 +1,94 @@
+{
+  "generated": "2026-12-06T14:19:00",
+  "page": "https://muyudada.dpdns.org/projects/",
+  "items": [
+    {
+      "title": "Folia LX 音源桥",
+      "url": "https://muyudada.dpdns.org/projects/folia-lx-source-bridge/",
+      "tags": [
+        "Electron",
+        "JavaScript",
+        "Node.js",
+        "音乐"
+      ],
+      "description": "在 Folia 桌面版里运行 LX Music（洛雪音乐）的自定义源脚本。歌单、搜索仍走内置音源，播放地址改由你自备的 lx 脚本解析——一个 Folium 模组。"
+    },
+    {
+      "title": "每日情书邮件",
+      "url": "https://muyudada.dpdns.org/projects/the-daily-mail/",
+      "tags": [
+        "Node.js",
+        "GitHub Actions",
+        "自动化",
+        "逆向"
+      ],
+      "description": "每天早八点自动发一封邮件：一张卡片长图，写着在一起的第几天、两地天气、生活指数和一句土味情话。配色每天换一种，用无头 Chrome 截图，零第三方依赖。"
+    },
+    {
+      "title": "Muyu の 小窝（本站）",
+      "url": "https://muyudada.dpdns.org/projects/firefly-yuan/",
+      "tags": [
+        "Astro",
+        "Svelte",
+        "TypeScript",
+        "TailwindCSS"
+      ],
+      "description": "本站源码。基于 Firefly 主题的二次开发，在侧边栏塞进了恋爱计时、时间进度、天气、时段问候、Umami 统计等一堆自研小组件。"
+    },
+    {
+      "title": "VGN 键盘电量插件",
+      "url": "https://muyudada.dpdns.org/projects/vgn-keyboard-battery/",
+      "tags": [
+        "C++",
+        "Win32",
+        "HID",
+        "逆向"
+      ],
+      "description": "在 TrafficMonitor 的任务栏上显示 VGN V98Pro 机械键盘的剩余电量。逆向官方网页驱动的 WebHID 协议，用纯 Win32 API 写成一个 C++ 插件 DLL。"
+    },
+    {
+      "title": "简约个人主页",
+      "url": "https://muyudada.dpdns.org/projects/muyudada-homepage/",
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "静态页面"
+      ],
+      "description": "个人引导页，纯静态、无需构建。集成一言、实时时钟、天气预报、APlayer 音乐播放器、GitHub 贡献贪吃蛇和主题设置面板。"
+    },
+    {
+      "title": "智能网页工作便签",
+      "url": "https://muyudada.dpdns.org/projects/smart-notes/",
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "生产力"
+      ],
+      "description": "一个单文件网页便签应用。便签管理、分类、定时提醒、搜索过滤一应俱全，数据全存浏览器本地，无需服务器。"
+    },
+    {
+      "title": "中国传统文化展示站",
+      "url": "https://muyudada.dpdns.org/projects/traditional-culture/",
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "实训作品"
+      ],
+      "description": "在校实训作品。用纯 HTML / CSS / JavaScript 搭的多页面传统文化展示站，涵盖戏曲、民族乐器、手工艺与传承故事。"
+    },
+    {
+      "title": "网页小组件合集",
+      "url": "https://muyudada.dpdns.org/projects/widget/",
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "小组件"
+      ],
+      "description": "一些自己收集和整理的网页小组件，纯 HTML 单文件，复制粘贴即可用。"
+    }
+  ]
+}

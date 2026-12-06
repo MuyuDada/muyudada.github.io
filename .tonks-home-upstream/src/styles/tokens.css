@@ -1,0 +1,250 @@
+/**
+ * 设计 Token — 加深天蓝 + 薄荷绿点缀（Deep Sky + Mint）
+ */
+
+:root {
+  /* === 蓝绿系 === */
+  --color-sky: 207 65% 55%;         /* #4A95CC 深天蓝 — 主强调 */
+  --color-sky-bright: 207 70% 65%;  /* #5AA8DD 亮天蓝 */
+  --color-sky-deep: 211 50% 35%;    /* #2B6A8C 墨天蓝 — 链接 */
+  --color-sky-soft: 207 60% 82%;    /* #C8E2F5 浅天蓝 — 装饰 */
+
+  --color-mint: 155 30% 55%;        /* #6BA88A 鼠尾草绿 — 次强调 */
+  --color-mint-soft: 155 28% 75%;   /* #B5D9C7 浅薄荷绿 */
+  --color-mint-deep: 155 25% 42%;   /* #4E7D6A 深鼠尾草 */
+
+  --color-amber: 40 55% 55%;        /* #D4A547 琥珀金 — 暖点缀 */
+  --color-amber-soft: 40 50% 70%;   /* #E4C37A 浅琥珀 */
+
+  --color-silver: 210 14% 86%;      /* #CDD8E0 银灰 */
+  --color-status-sleeping: 210 16% 42%; /* #5A6B7C 休眠/离开状态，可读文本 */
+  --color-paper: 207 30% 97%;       /* #F6F9FC 冷白底 */
+
+  /* 文字色 — 深墨蓝 */
+  --color-ink-1: 213 32% 14%;       /* #1A2530 文字主 */
+  --color-ink-2: 210 14% 35%;       /* #4C5863 文字次 */
+  --color-ink-3: 207 11% 55%;       /* #7C8A96 文字弱 */
+
+  /* 功能色 */
+  --color-red: 0 72% 60%;
+  --color-green: 142 50% 55%;
+  --color-violet: 270 50% 68%;      /* 紫罗兰 — 点缀 */
+  --color-event-work: var(--color-sky);  /* 日历 work 事件色：亮色=天蓝 */
+
+  /* === Semantic === */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink-1);
+
+  --card: 0 0% 100% / 0.20;
+  --card-foreground: var(--color-ink-1);
+
+  --popover: 0 0% 100% / 0.85;
+  --popover-foreground: var(--color-ink-1);
+
+  --primary: var(--color-sky);
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: var(--color-mint);
+  --secondary-foreground: var(--color-ink-1);
+
+  --muted: 207 11% 55% / 0.15;
+  --muted-foreground: var(--color-ink-2);
+
+  --accent: var(--color-amber);
+  --accent-foreground: var(--color-ink-1);
+
+  --destructive: var(--color-red);
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 210 14% 86% / 0.5;
+  --input: 210 14% 86% / 0.7;
+  --ring: var(--color-sky);
+
+  --color-link: var(--color-sky-deep);
+
+  /* === Component === */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius: 16px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  --glass-bg: rgba(255, 255, 255, 0.20);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-blur: blur(7px) saturate(130%);
+
+  --shadow-card:
+    0 1px 3px rgba(26, 37, 48, 0.05),
+    0 6px 16px rgba(26, 37, 48, 0.07),
+    0 16px 40px rgba(26, 37, 48, 0.09);
+  --shadow-pop:
+    0 4px 12px rgba(26, 37, 48, 0.10),
+    0 12px 32px rgba(26, 37, 48, 0.14);
+  --shadow-glow-primary: 0 0 24px hsl(var(--color-sky) / 0.5);
+  --shadow-glow-secondary: 0 0 24px hsl(var(--color-mint) / 0.5);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* === 云朵气泡 === */
+  --cloud-fill: #ffffff;
+  --cloud-shadow: 0 4px 16px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+
+  /* === Personal telemetry console / Arctic Glass === */
+  --console-shell: rgba(244, 248, 250, 0.97);
+  --console-titlebar: rgba(232, 241, 245, 0.94);
+  --console-sidebar: rgba(221, 233, 237, 0.72);
+  --console-pane: #edf3f5;
+  --console-surface: rgba(255, 255, 255, 0.62);
+  --console-input: rgba(245, 250, 251, 0.96);
+  --console-text: #172832;
+  --console-muted: #60737d;
+  --console-faint: #8a9ba3;
+  --console-prompt: #257ba8;
+  --console-success: #438a6c;
+  --console-error: #b94f5a;
+  --console-border: rgba(86, 119, 132, 0.24);
+  --console-hover: rgba(60, 127, 154, 0.07);
+  --console-selected: rgba(43, 126, 165, 0.10);
+  --console-grid: rgba(55, 96, 111, 0.035);
+  --console-glow: rgba(52, 145, 184, 0.15);
+  --console-scan: rgba(109, 196, 220, 0.18);
+  --console-scanline: rgba(21, 49, 59, 0.055);
+
+  /* === Motion === */
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-spiral: 1200ms;
+  --stagger-spiral: 150ms;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/**
+ * 暗色主题草案（配合 Galaxy 银河星空背景）
+ * ——————————————————————————————————————————————
+ * 仅定义变量，尚未接入任何切换开关（不上线）。预览方式：
+ * 在浏览器给 <html> 或 <body> 加 class="dark"。
+ *
+ * 设计目标：
+ * 1. 背景近全黑，交给 Galaxy 星空承载，--background 只作兜底；
+ * 2. 文字整体反转为浅色分层（近白→次→弱），避免纯白刺眼；
+ * 3. 品牌蓝/绿/琥珀在黑底上「提亮 + 增饱和」，否则原本的深蓝(sky-deep)
+ *    标题与链接会看不见；
+ * 4. 玻璃卡片由「白玻璃」翻成「深色玻璃」，顶部高光大幅减弱，
+ *    阴影在黑底不可见，改用更深投影 + 极淡外描边让卡片浮出星空。
+ */
+.dark {
+  /* === 蓝绿系 —— 黑底上提亮、增饱和 === */
+  --color-sky: 40 92% 62%;          /* 暗色主色(primary) 改暖金：反馈 primary 相关处（状态/进度条/播放键/当前日期/大字）还是蓝 */
+  --color-sky-bright: 42 96% 72%;
+  --color-sky-deep: 40 90% 72%;     /* 暗色下标题/链接暖金对比色 */
+  --color-sky-soft: 207 40% 38%;    /* 装饰用，暗色压暗 */
+
+  --color-mint: 44 88% 66%;         /* 暗色下绿→暖金并提亮（日历 personal / 节日 / 次强调）*/
+  --color-mint-soft: 40 50% 50%;
+  --color-mint-deep: 40 84% 70%;    /* 暗色下栏目文字暖金 */
+
+  --color-amber: 40 78% 66%;
+  --color-amber-soft: 40 55% 50%;
+
+  --color-silver: 210 12% 42%;
+  --color-status-sleeping: 210 18% 70%; /* #A6B3C0 暗色背景休眠/离开状态 */
+  --color-paper: 222 45% 6%;        /* 深空底（兜底，实际被 Galaxy 覆盖）*/
+
+  /* === 文字色 —— 反转为浅色分层 === */
+  --color-ink-1: 210 22% 92%;       /* 主文字：近白微蓝 */
+  --color-ink-2: 210 16% 74%;       /* 次文字 */
+  --color-ink-3: 210 12% 56%;       /* 弱文字/占位 */
+
+  /* === 功能色 —— 黑底提亮 === */
+  --color-red: 0 78% 68%;
+  --color-green: 142 55% 62%;
+  --color-violet: 270 62% 76%;
+  --color-event-work: 200 85% 62%;  /* 暗色 work 事件用青蓝，区分于暖金的 personal/holiday */
+
+  /* === Semantic === */
+  --background: 222 47% 5%;          /* 近黑深空 */
+  --foreground: var(--color-ink-1);
+
+  --card: 216 32% 13% / 0.45;        /* 深色玻璃：透出一点星光 */
+  --card-foreground: var(--color-ink-1);
+
+  --popover: 220 34% 11% / 0.94;     /* 下拉/弹层：不透明深色 */
+  --popover-foreground: var(--color-ink-1);
+
+  --primary: var(--color-sky);
+  --primary-foreground: 220 45% 8%;  /* 亮蓝按钮上用深色字更清晰 */
+
+  --secondary: var(--color-mint);
+  --secondary-foreground: 210 20% 90%;  /* 暗色：被当独立文字用（award/tag/假期高亮），改浅色可见 */
+
+  --muted: 210 18% 60% / 0.12;
+  --muted-foreground: var(--color-ink-2);
+
+  --accent: var(--color-amber);
+  --accent-foreground: 220 45% 8%;
+
+  --destructive: var(--color-red);
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 210 25% 72% / 0.14;      /* 暗玻璃描边：微亮 */
+  --input: 210 22% 60% / 0.22;
+  --ring: var(--color-sky);
+
+  --color-link: var(--color-sky-deep);
+
+  /* === 玻璃材质 —— 白玻璃翻深玻璃 === */
+  --glass-bg: rgba(22, 30, 46, 0.45);
+  --glass-bg-strong: rgba(16, 22, 34, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);  /* 顶部高光弱化 */
+
+  /* === 阴影 —— 黑底投影不可见，改深投影 + 极淡外描边 === */
+  --shadow-card:
+    0 1px 3px rgba(0, 0, 0, 0.40),
+    0 8px 24px rgba(0, 0, 0, 0.50),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+  --shadow-pop:
+    0 8px 30px rgba(0, 0, 0, 0.60),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-glow-primary: 0 0 26px hsl(var(--color-sky) / 0.55);
+  --shadow-glow-secondary: 0 0 26px hsl(var(--color-mint) / 0.55);
+
+  /* === 云朵气泡（暗色） === */
+  --cloud-fill: hsl(216 32% 18% / 0.94);
+  --cloud-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.06);
+
+  /* === Personal telemetry console / Deep Space Amber === */
+  --console-shell: rgba(10, 16, 27, 0.985);
+  --console-titlebar: rgba(14, 22, 36, 0.98);
+  --console-sidebar: rgba(15, 24, 39, 0.96);
+  --console-pane: #080e18;
+  --console-surface: rgba(18, 29, 46, 0.76);
+  --console-input: rgba(12, 20, 33, 0.98);
+  --console-text: #dce7ed;
+  --console-muted: #84939f;
+  --console-faint: #536270;
+  --console-prompt: #f0bd58;
+  --console-success: #6ac98c;
+  --console-error: #ed7882;
+  --console-border: rgba(190, 215, 229, 0.14);
+  --console-hover: rgba(255, 255, 255, 0.045);
+  --console-selected: rgba(240, 189, 88, 0.09);
+  --console-grid: rgba(145, 181, 201, 0.027);
+  --console-glow: rgba(240, 189, 88, 0.13);
+  --console-scan: rgba(240, 189, 88, 0.15);
+  --console-scanline: rgba(240, 210, 150, 0.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-spiral: 0ms;
+    --stagger-spiral: 0ms;
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

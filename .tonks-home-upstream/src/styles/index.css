@@ -1,0 +1,499 @@
+@import './tokens.css';
+
+/* Caveat 本地化 */
+@font-face {
+  font-family: Caveat;
+  src: url('/fonts/caveat.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #app {
+    @apply h-full w-full;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    font-variation-settings: 'opsz' 32;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 滚动条样式 */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.35);
+    @apply rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.6);
+  }
+
+  /* 选中文字样式 */
+  ::selection {
+    background: hsl(var(--primary) / 0.28);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer utilities {
+  /* 磨砂玻璃 blur（所有卡片共享） */
+  .glass-blur {
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+
+  /* 毛玻璃卡片 — 主表面 */
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-card), var(--inset-highlight);
+  }
+
+  /* 毛玻璃卡片 — 强对比（弹层、活动卡片） */
+  .glass-card-strong {
+    background: var(--glass-bg-strong);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-pop), var(--inset-highlight);
+  }
+
+  /* 主色光晕 */
+  .glow-primary {
+    box-shadow: var(--shadow-glow-primary);
+  }
+
+  /* 辅助色光晕 */
+  .glow-secondary {
+    box-shadow: var(--shadow-glow-secondary);
+  }
+
+  /* HUD 风格角标 */
+  .hud-corners {
+    position: relative;
+  }
+
+  .hud-corners::before,
+  .hud-corners::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: hsl(var(--secondary));
+    pointer-events: none;
+  }
+
+  .hud-corners::before {
+    top: 0;
+    left: 0;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+
+  .hud-corners::after {
+    bottom: 0;
+    right: 0;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+
+  /* 等宽数字（用于时间戳、数据） */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  /* 顶部高光线（Apple 磨砂玻璃质感） */
+  .top-highlight::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9) 50%, transparent);
+    pointer-events: none;
+  }
+
+  /* Apple 风格渐变描边：上缘高光、下缘微暗，模拟顶部来光 */
+  .glass-edge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.72),
+      rgba(255, 255, 255, 0.18) 28%,
+      rgba(255, 255, 255, 0) 56%,
+      rgba(12, 22, 32, 0.06)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 颗粒噪点：抑制大面积模糊的色带，增加细腻材质感 */
+  .glass-noise::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='gn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gn)'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+}
+
+/* 焦点环（可访问性） */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Element Plus select 弹层 */
+.el-popper.is-light.time-popper {
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.96) !important;
+}
+.el-popper.is-light.time-popper .el-select-dropdown__item {
+  font-size: 11px;
+  padding: 6px 12px;
+}
+.el-popper.is-light.time-popper .el-select-dropdown__item.is-selected {
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+
+/* 桌宠 — 从天而降（全局，不受 scoped 重命名影响） */
+@keyframes pet-drop {
+  0% {
+    transform: translateY(-120vh);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.4;
+    filter: blur(2px);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.drop-enter {
+  animation: pet-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+.drop-layer {
+  position: relative;
+}
+/* 桌面宠折叠淡出（作用于 position:fixed 根元素，不会触发 CTB 位置跳变） */
+.pet-collapsing {
+  opacity: 0 !important;
+  transition: opacity 0.35s ease-in;
+}
+
+/* 移除默认 button 样式 */
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+/* 链接默认样式 */
+a {
+  color: hsl(var(--color-link));
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+a:hover {
+  color: hsl(var(--color-sky-bright));
+}
+
+/* ============================================================
+   暗色主题覆盖（配合 tokens.css 的 .dark 变量，尚未接入切换开关）
+   仅处理「不随语义变量自动适配」的全局工具类与第三方弹层。
+   ============================================================ */
+
+/* 顶部高光线：白 0.9 在黑底上太亮，减弱 */
+.dark .top-highlight::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22) 50%, transparent);
+}
+
+/* 玻璃渐变描边：暗色下顶缘高光减弱、下缘转为更深，避免描边发白刺眼 */
+.dark .glass-edge::after {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.08) 30%,
+    rgba(255, 255, 255, 0) 58%,
+    rgba(0, 0, 0, 0.22)
+  );
+}
+
+/* 颗粒噪点：暗色下 overlay 会偏亮，改用 soft-light 并降透明度 */
+.dark .glass-noise::before {
+  opacity: 0.04;
+  mix-blend-mode: soft-light;
+}
+
+/* Element Plus 时间下拉弹层：白色 → 深色玻璃 */
+.dark .el-popper.is-light.time-popper {
+  background: rgba(20, 26, 38, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
+}
+.dark .el-popper.is-light.time-popper .el-select-dropdown__item {
+  color: hsl(var(--color-ink-2));
+}
+.dark .el-popper.is-light.time-popper .el-select-dropdown__item.is-selected {
+  color: hsl(var(--primary));
+}
+
+/* 组件级暗色覆盖（放全局的原因：<style scoped> 里 `:global(.dark) 后代`
+   会被 Vue 丢掉后半段选择器、编译成裸 `.dark{}` 而失效并泄漏到根元素）。
+   这些类名（card-sheen/card-3d/sleep-z/time-select）足够独特，全局安全；
+   用 html.dark 前缀提高优先级，压过各组件 scoped 的默认规则。 */
+html.dark .card-sheen {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 42%,
+    transparent 66%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+}
+html.dark .card-3d:hover {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    0 16px 40px rgba(0, 0, 0, 0.5);
+}
+html.dark .sleep-z {
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.2);
+}
+html.dark .time-select .el-input__wrapper {
+  background: rgba(255, 255, 255, 0.06);
+}
+html.dark .time-select .el-input__wrapper:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ============================================================
+   主题切换圆形扩散过渡（View Transitions）
+   旧主题静止垫底，新主题用 clip-path 从点击点（--vt-x/--vt-y）
+   圆形扩散到 --vt-r（由 theme store 设置）。用 CSS @keyframes 而非
+   WAAPI pseudoElement，兼容性更好。
+   ============================================================ */
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 0;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  z-index: 1;
+  animation: vt-clip-reveal 0.52s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes vt-clip-reveal {
+  from {
+    clip-path: circle(0% at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150%) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   暗色中心头像自发光呼吸（AvatarCore 外层发光层专用）
+   仅暗色挂载该层（模板 hidden dark:block），暖金辉光柔和脉动。
+   ============================================================ */
+@keyframes avatar-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 16px 1px hsl(var(--primary) / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 30px 5px hsl(var(--primary) / 0.62);
+  }
+}
+.animate-avatar-glow {
+  animation: avatar-glow 3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-avatar-glow {
+    animation: none;
+    box-shadow: 0 0 22px 2px hsl(var(--primary) / 0.5);
+  }
+}
+
+/* 可点击信息卡：进入时建立柔和辉光，保持到指针移出。 */
+.interactive-card-outline {
+  --outline-border-alpha: 0.72;
+  --outline-glow-near: 0.54;
+  --outline-glow-far: 0.3;
+  --outline-glow-inner: 0.18;
+  --outline-glow-rest-near: 0.42;
+  --outline-glow-rest-far: 0.22;
+  --outline-glow-rest-inner: 0.14;
+  position: relative;
+  isolation: isolate;
+}
+
+html.dark .interactive-card-outline {
+  --outline-border-alpha: 0.2;
+  --outline-glow-near: 0.3;
+  --outline-glow-far: 0.14;
+  --outline-glow-inner: 0.08;
+  --outline-glow-rest-near: 0.24;
+  --outline-glow-rest-far: 0.1;
+  --outline-glow-rest-inner: 0.06;
+}
+
+.interactive-card-outline::after {
+  position: absolute;
+  z-index: 10;
+  /* Card 基础组件默认 overflow-hidden，描边必须落在边界内才能稳定显示。 */
+  inset: 0;
+  border: 1.5px solid hsl(var(--color-sky-bright) / var(--outline-border-alpha));
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+  box-shadow: 0 0 0 0 hsl(var(--color-sky-bright) / 0);
+  filter: saturate(1.16) brightness(1.12);
+  will-change: opacity, box-shadow;
+}
+
+.interactive-card-outline:hover::after,
+.interactive-card-outline:focus-visible::after {
+  animation: interactive-card-outline 2s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+/* 可点击卡片的紧凑操作提示：终端、曲库与评论入口共用同一视觉节奏。 */
+.card-action-hint {
+  z-index: 11;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid hsl(var(--color-sky-deep) / 0.22);
+  border-radius: 999px;
+  padding: 4px 7px;
+  background: hsl(var(--background) / 0.9);
+  color: hsl(var(--color-sky-deep));
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  font-size: 9px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.5;
+  transform: translateY(4px);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.card-action-hint--floating {
+  position: absolute;
+  top: 0;
+}
+
+.interactive-card-outline:hover .card-action-hint,
+.interactive-card-outline:focus-visible .card-action-hint,
+.card-action-hint:hover,
+.card-action-hint:focus-visible {
+  opacity: 1;
+  transform: translateY(1px);
+}
+
+@keyframes interactive-card-outline {
+  0% {
+    opacity: 0;
+    box-shadow: 0 0 0 0 hsl(var(--color-sky-bright) / 0);
+  }
+  12% {
+    opacity: 1;
+    box-shadow:
+      0 0 8px 1px hsl(var(--color-sky-bright) / var(--outline-glow-near)),
+      0 0 24px 5px hsl(var(--color-sky-bright) / var(--outline-glow-far)),
+      inset 0 0 11px hsl(var(--color-sky-bright) / var(--outline-glow-inner));
+  }
+  36% {
+    opacity: 0.82;
+    box-shadow:
+      0 0 8px 1px hsl(var(--color-sky-bright) / var(--outline-glow-near)),
+      0 0 22px 4px hsl(var(--color-sky-bright) / var(--outline-glow-far)),
+      inset 0 0 10px hsl(var(--color-sky-bright) / var(--outline-glow-inner));
+  }
+  100% {
+    opacity: 1;
+    box-shadow:
+      0 0 7px 1px hsl(var(--color-sky-bright) / var(--outline-glow-rest-near)),
+      0 0 18px 3px hsl(var(--color-sky-bright) / var(--outline-glow-rest-far)),
+      inset 0 0 8px hsl(var(--color-sky-bright) / var(--outline-glow-rest-inner));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive-card-outline:hover::after,
+  .interactive-card-outline:focus-visible::after {
+    border-color: hsl(var(--color-sky-bright) / var(--outline-border-alpha));
+    opacity: 0.7;
+    animation: none;
+  }
+
+  .card-action-hint {
+    transition: none;
+  }
+}

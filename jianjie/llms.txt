@@ -1,0 +1,13 @@
+# Muyu 的个人主页
+
+> Muyu 的个人主页，记录个人动态、编程项目与生活。
+
+本站有可选的浏览器互动。公开信息无需登录；静态入口可直接读取。
+
+## 内容入口
+
+- [个人简介与站点导航](https://muyudada.github.io/jianjie/index.md)
+- [结构化站点目录](https://muyudada.github.io/jianjie/agent/site.json)
+- [博客内容入口](https://muyudada.dpdns.org/)
+
+WebMCP（支持时）：muyu_home_info、muyu_find_destinations，仅查询公开资料，不提供留言、投票或管理操作。

@@ -1,22 +1,28 @@
-# AI 助手的工作记忆目录（含内部笔记，不随仓库公开）
+# AI agent memory (private notes)
 .workbuddy/
 .workbuddy-ai/
 
-# 本机上报口令：不能进公开仓库
+# Local reporting secrets/tokens
 tools/report-token.local
-
-# 备用通道（GitHub Gist）的 gist id 与令牌：同样不能进公开仓库
 tools/gist-id.local
 tools/github-token.local
 
-# wrangler 本地缓存（含账号 id，不进仓库）
+# Wrangler local cache
 worker/.wrangler/
 .wrangler/
 
-# 本地分析笔记：只在本地留存，不随站点公开
+# Local analysis notes
 tonks-top-实现分析.md
 
 .dev.vars*
 !.dev.vars.example
 .env*
 !.env.example
+# tonks 构建源的公开配置（只有歌单 / Gist / GitHub 用户名，不含密钥）需要进仓库，
+# 否则换机器或 CI 构建时拿不到数据源，产物会退回 /api/* 全 404。
+!/.tonks-home-upstream/.env.production
+!/.tonks-home-upstream/.env.development.example
+
+# Adapted Vue/Vite review source and dependencies are local only.
+/.tonks-home-upstream/node_modules/
+/.tonks-home-upstream/dist/
