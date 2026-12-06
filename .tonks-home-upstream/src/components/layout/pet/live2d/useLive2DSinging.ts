@@ -159,8 +159,9 @@ export function useLive2DSinging(
   async function loadLRC(song: MusicFile | null) {
     lyrics = []
     loadedFor = song?.filename ?? ''
-    if (song?.hasLyrics) {
-      const text = await getLyrics(song.filename)
+    // 外部歌单会带 lyricsUrl（Meting 的 type=lrc 直链），自建后端则靠 hasLyrics
+    if (song && (song.hasLyrics || song.lyricsUrl)) {
+      const text = await getLyrics(song)
       if (loadedFor === song.filename) {
         lyrics = parseLRC(text)
         updateLRC(store.currentTime)

@@ -63,8 +63,9 @@ export function usePetLyrics(state: PetState, bubble: SpeechBubbleApi) {
   async function load(song: MusicFile | null) {
     lyrics = []
     loadedFor = song?.filename ?? ''
-    if (song?.hasLyrics) {
-      const text = await getLyrics(song.filename)
+    // 外部歌单会带 lyricsUrl（Meting 的 type=lrc 直链），自建后端则靠 hasLyrics
+    if (song && (song.hasLyrics || song.lyricsUrl)) {
+      const text = await getLyrics(song)
       if (loadedFor === song.filename) {
         // 防竞态：加载期间未换歌才应用
         lyrics = parseLRC(text)

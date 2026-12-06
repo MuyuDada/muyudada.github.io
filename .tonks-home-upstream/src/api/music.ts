@@ -9,6 +9,10 @@ export interface MusicFile {
   hasCover?: boolean
   coverUrl?: string | null
   coverVersion?: number | null
+  /** 外部歌单（Meting）直链：音频地址 */
+  streamUrl?: string
+  /** 外部歌单（Meting）直链：LRC 地址 */
+  lyricsUrl?: string | null
 }
 
 export interface MusicListResponse {
@@ -76,7 +80,26 @@ export function withCoverVersion(url: string, version?: number | null): string {
   return `${url}${sep}v=${version || 0}`
 }
 
-export function getLyrics(filename: string): Promise<string> {
+/**
+ * 拉取歌词文本。
+ *
+ * 兼容两种来源：
+ * 1. 外部歌单（Meting）：每首歌自带 `lyricsUrl`（type=lrc 的纯文本 LRC，带 CORS），
+ *    直接请求它 —— 本站是纯静态托管，没有 `/api/music/lyrics/*` 后端。
+ * 2. 自建后端：走 `/api/music/lyrics/:filename`。
+ *
+ * 优先用直链，否则用后端；失败一律返回空串（桌宠歌词模式会退化成音符）。
+ */
+export function getLyrics(song: string | MusicFile): Promise<string> {
+  const directUrl = typeof song === 'string' ? null : song.lyricsUrl
+  if (directUrl) {
+    // 用裸 axios：不走 api 实例的 baseURL / 管理员密钥拦截器
+    return axios
+      .get(directUrl, { responseType: 'text', timeout: 12000 })
+      .then((r) => (typeof r.data === 'string' ? r.data : ''))
+      .catch(() => '')
+  }
+  const filename = typeof song === 'string' ? song : song.filename
   return api.get(`/music/lyrics/${encodeURIComponent(filename)}`, { responseType: 'text' })
     .then(r => typeof r.data === 'string' ? r.data : '').catch(() => '')
 }

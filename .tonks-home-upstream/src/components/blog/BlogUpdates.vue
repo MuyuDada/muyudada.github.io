@@ -82,7 +82,7 @@ onMounted(async () => {
             <Tooltip>
               <TooltipTrigger as-child>
                 <a
-                  href="https://space.bilibili.com/519765623"
+                  href="https://space.bilibili.com/349764263"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="social-btn"

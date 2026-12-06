@@ -31,7 +31,7 @@ function onOpenChange(value: boolean) {
     <DialogContent class="welcome-note w-[calc(100%-2rem)] max-w-[660px] max-h-[85dvh] overflow-y-auto rounded-2xl p-0 gap-0">
       <header class="note-header">
         <div class="note-intro">
-          <img class="note-avatar" src="/assets/avatar.jpg" alt="Muyu 的头像" width="64" height="64" />
+          <img class="note-avatar" src="/static/img/favicon.gif" alt="Muyu 的头像" width="64" height="64" />
           <div>
             <p class="note-eyebrow">欢迎来访！</p>
             <DialogTitle class="note-title">很高兴遇见你</DialogTitle>

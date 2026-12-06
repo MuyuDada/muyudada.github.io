@@ -11,6 +11,16 @@ export interface LyricLine {
 
 const TIME_TAG = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
 
+/**
+ * 网易云 LRC 常把制作人员信息也塞进时间标签里，例如
+ *   [00:00.00] 作词 : 许常德/琼瑶
+ *   [00:14.35] 混音工程师：黄钦胜
+ * 这些不是歌词，显示在桌宠气泡里会很突兀，解析时直接丢弃。
+ * 前缀后允许跟少量修饰词（"混音工程师"/"录音室"），再以冒号结尾才算 staff 行。
+ */
+const STAFF_LINE =
+  /^(作词|作曲|编曲|制作人|制作助理|制作统筹|制作|专辑|录音|混音|母带|吉他|贝斯|鼓|键盘|和声|监制|出品|发行|人声|词|曲|OP|SP)[^：:]{0,10}[:：]/
+
 export function parseLRC(raw: string): LyricLine[] {
   if (!raw) return []
   const entries: { time: number; text: string }[] = []
@@ -18,6 +28,7 @@ export function parseLRC(raw: string): LyricLine[] {
   for (const line of raw.split(/\r?\n/)) {
     TIME_TAG.lastIndex = 0
     const text = line.replace(TIME_TAG, '').trim()
+    if (STAFF_LINE.test(text)) continue // 制作人员信息，不是歌词
     const tags: number[] = []
     let m: RegExpExecArray | null
     while ((m = TIME_TAG.exec(line)) !== null) {

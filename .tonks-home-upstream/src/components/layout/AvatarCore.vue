@@ -1,6 +1,11 @@
 <script setup lang="ts">
+/**
+ * 中心头像。
+ *
+ * 用主页同一张动图 static/img/favicon.gif（圆形 Nyan cat），不再叠加
+ * logokuang 边框装饰 —— 110px 的小尺寸下边框细节会挤在一起，只保留干净的圆头像。
+ */
 import { ref } from 'vue'
-import { setCdnFailed } from '@/config/cdn'
 
 withDefaults(
   defineProps<{
@@ -11,57 +16,38 @@ withDefaults(
 
 const emit = defineEmits<{ click: [] }>()
 
-const gifReady = ref(false)
-
-// CDN 优先，本地回退
-const gifSrc = ref('/static/img/avatar.png')
-const gifFailed = ref(false)
-
-function onGifError() {
-  if (!gifFailed.value) {
-    gifFailed.value = true
-    setCdnFailed(true)
-    gifSrc.value = '/static/img/avatar.png' // 回退本地
-  }
-}
+const faceReady = ref(false)
 </script>
 
 <template>
-  <div class="relative inline-flex rounded-full">
-    <!-- 暗色自发光呼吸层（在 button 外层，不被 overflow-hidden 裁掉辉光）-->
+  <div class="relative inline-flex">
+    <!-- 暗色自发光呼吸层（在 button 外层，不被裁切）-->
     <div
       class="hidden dark:block absolute -inset-1 rounded-full pointer-events-none animate-avatar-glow"
     />
     <button
-      class="relative rounded-full overflow-hidden shadow-2xl ring-4 ring-background/80 dark:ring-[1.5px] dark:ring-primary/80 transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+      class="avatar-logo group relative rounded-full bg-transparent p-0 border-0 transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
       :style="{ width: `${size}px`, height: `${size}px` }"
       aria-label="点击展开主页"
       @click="emit('click')"
     >
-      <!-- jpg 始终显示（已被 LoadingScreen 缓存，瞬间加载） -->
+      <!-- 圆形头像：与主页 .logo 同一张动图 -->
       <img
-        src="/static/img/avatar.png"
+        src="/static/img/favicon.gif"
         alt="Muyu"
-        class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-        :class="gifReady ? 'opacity-0' : 'opacity-100'"
-        style="transition: opacity 0.5s"
+        class="avatar-face absolute inset-0 w-full h-full rounded-full object-cover pointer-events-none select-none"
+        :class="faceReady ? 'opacity-100' : 'opacity-0'"
+        style="transition: opacity 0.4s"
         draggable="false"
-      />
-      <!-- gif 加载后淡入覆盖 -->
-      <img
-        :src="gifSrc"
-        alt="Muyu"
-        class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-        :class="gifReady ? 'opacity-100' : 'opacity-0'"
-        style="transition: opacity 0.5s"
-        draggable="false"
-        @load="gifReady = true"
-        @error="onGifError"
-      />
-      <!-- 装饰光环（亮色柔光保持；暗色关闭，改由外层呼吸发光替代）-->
-      <div
-        class="absolute inset-0 rounded-full pointer-events-none ring-1 ring-primary/30 shadow-[0_0_24px_hsl(var(--primary)/0.3)] dark:ring-0 dark:shadow-none"
+        @load="faceReady = true"
       />
     </button>
   </div>
 </template>
+
+<style scoped>
+.avatar-face {
+  /* 主页 .logo 的投影 */
+  box-shadow: 0 12px 30px -14px rgba(23, 43, 74, 0.35);
+}
+</style>

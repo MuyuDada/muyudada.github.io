@@ -28,6 +28,7 @@ const isMobile = window.matchMedia('(max-width: 768px)').matches
 const PRELOAD_IMAGES = [
   ...(isMobile ? [] : getInitialBackgroundPaths(isDark)),
   '/static/img/avatar.png',
+  '/static/img/favicon.gif', // 中心头像动图，提前缓存避免淡入时闪一下
   ...(isMobile
     ? ['/static/img/background.jpg']
     : [
