@@ -37,8 +37,20 @@ export function useAudioAnalyzer() {
 
     audioEl.value = el
 
-    audioContext = new AudioContext()
-    const source = audioContext.createMediaElementSource(el)
+    // createMediaElementSource 对同一个 <audio> 元素只能调一次，重复调用会抛
+    // InvalidStateError。热更新或重挂载时不能因此把整个播放器带崩。
+    let source: MediaElementAudioSourceNode
+    try {
+      audioContext = new AudioContext()
+      source = audioContext.createMediaElementSource(el)
+    } catch {
+      audioContext = null
+      analyser = null
+      dataArray = null
+      audioEl.value = null
+      return
+    }
+
     analyser = audioContext.createAnalyser()
     analyser.fftSize = 256
     analyser.smoothingTimeConstant = 0.8

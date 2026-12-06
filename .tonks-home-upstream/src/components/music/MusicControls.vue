@@ -179,7 +179,35 @@ function onLoadedMetadata() {
   if (audio.value) {
     duration.value = audio.value.duration
     store.duration = duration.value
+    // 媒体确实加载成功（且带上了 crossorigin）之后才接音频图。
+    // 这样万一某个音源没发 CORS 头、加载失败，我们还没有改道，
+    // 元素仍直连扬声器，onAudioError 里去掉 crossorigin 重试就有声音。
+    connect(audio.value)
   }
+}
+
+/**
+ * 音频加载失败。
+ *
+ * 加了 crossorigin="anonymous" 之后，若某个音源没回 CORS 头，媒体会直接加载失败。
+ * 这时放弃 Web Audio 分析（可视化不再联动），去掉 crossorigin 重试，
+ * 优先保证「有声音」。
+ *
+ * 但必须排除「还没选歌」这种情况：此时 src 为空，浏览器同样会报
+ * MEDIA_ERR_SRC_NOT_SUPPORTED，若当成 CORS 失败处理就会把 crossorigin 摘掉，
+ * 等真正开始播放时音图又是静音的。
+ */
+function onAudioError() {
+  const el = audio.value
+  if (!el) return
+  if (!currentSrc.value) return
+  if (el.crossOrigin) {
+    el.removeAttribute('crossorigin')
+    el.load()
+    if (store.isPlaying) el.play().catch(() => {})
+    return
+  }
+  store.isPlaying = false
 }
 function onEnded() {
   if (store.repeatMode === 'one') {
@@ -218,19 +246,21 @@ function onTogglePlay() {
   store.togglePlay()
   if (!audio.value) return
   if (store.isPlaying) {
+    // AudioContext 在无手势时创建是 suspended 的，音图不跑就没有声音。
+    // 在同一个手势任务里同步 resume，避免被自动播放策略拦掉。
+    void resumeCtx()
     audio.value.play().catch(() => {})
   } else {
     audio.value.pause()
   }
 }
 
-// 音频可视化：连接 AudioContext + 播放时自动恢复
+// 音频可视化：音频图在媒体加载成功后由 onLoadedMetadata 建立（见上方说明）
 const { connect, disconnect, resume: resumeCtx } = useAudioAnalyzer()
 onMounted(() => {
   void store.fetchList().catch(error => console.warn('Muyu playlist unavailable:', error))
   if (audio.value) {
     audio.value.volume = volume.value
-    connect(audio.value)
   }
 })
 onBeforeUnmount(() => {
@@ -439,14 +469,26 @@ watch(() => store.isPlaying, (p) => { if (p) resumeCtx() })
       </div>
     </Transition>
 
+    <!--
+      crossorigin 必须加：音频来自 m801.music.126.net（跨域）。
+      一旦调用 createMediaElementSource 把它接进 Web Audio 图，
+      跨域且未声明 crossorigin 的媒体在音图里会输出**纯静音** ——
+      表现就是「进度条在走但一点声音都没有」。网易云和 meting 两跳都回了
+      Access-Control-Allow-Origin: *，带上这个属性后音图才能输出真实音频。
+
+      src 在没歌时必须给 undefined 而不是空串：空串会被解析成当前文档地址，
+      浏览器直接报 MEDIA_ERR_SRC_NOT_SUPPORTED，进而被 onAudioError 误判成
+      「音源不支持 CORS」而摘掉 crossorigin，又退回静音。
+    -->
     <audio
       ref="audio"
-      :src="currentSrc"
+      :src="currentSrc || undefined"
       preload="metadata"
+      crossorigin="anonymous"
       @timeupdate="onTimeUpdate"
       @loadedmetadata="onLoadedMetadata"
       @ended="onEnded"
-      @error="() => { store.isPlaying = false }"
+      @error="onAudioError"
     />
   </Card>
 </template>
