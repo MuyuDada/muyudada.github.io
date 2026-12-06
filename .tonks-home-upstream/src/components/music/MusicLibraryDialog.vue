@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { ChevronDown, ChevronUp, Disc3, ImagePlus, LoaderCircle, Trash2, Upload } from 'lucide-vue-next'
 import { useMusicStore } from '@/stores/music'
+import { withCoverVersion } from '@/api/music'
 import { useAdminStore } from '@/stores/admin'
 import {
   Dialog,
@@ -134,7 +135,7 @@ async function confirmDelete(filename: string) {
             >
               <img
                 v-if="song.hasCover"
-                :src="`${store.getCoverUrl(song.filename)}?v=${song.coverVersion || 0}`"
+                :src="withCoverVersion(store.getCoverUrl(song.filename), song.coverVersion)"
                 alt=""
                 class="h-full w-full object-cover transition-opacity group-hover:opacity-70"
               />
@@ -152,7 +153,7 @@ async function confirmDelete(filename: string) {
             >
               <img
                 v-if="song.hasCover"
-                :src="`${store.getCoverUrl(song.filename)}?v=${song.coverVersion || 0}`"
+                :src="withCoverVersion(store.getCoverUrl(song.filename), song.coverVersion)"
                 alt=""
                 class="h-full w-full object-cover"
               />

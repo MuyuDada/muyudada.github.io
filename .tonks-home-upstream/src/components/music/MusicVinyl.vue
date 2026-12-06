@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Library } from 'lucide-vue-next'
 import { useMusicStore } from '@/stores/music'
+import { withCoverVersion } from '@/api/music'
 import { Card } from '@/components/ui/card'
 import VinylDisc from './VinylDisc.vue'
 import MusicLibraryDialog from './MusicLibraryDialog.vue'
@@ -13,7 +14,7 @@ let spinDelayTimer: ReturnType<typeof setTimeout> | null = null
 
 const coverUrl = computed(() =>
   store.currentSong?.hasCover
-    ? `${store.getCoverUrl(store.currentSong.filename)}?v=${store.currentSong.coverVersion || 0}`
+    ? withCoverVersion(store.getCoverUrl(store.currentSong.filename), store.currentSong.coverVersion)
     : null,
 )
 

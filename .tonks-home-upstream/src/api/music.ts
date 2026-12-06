@@ -62,6 +62,20 @@ export function getMusicCoverUrl(filename: string): string {
   return `/music/cover/${encodeURIComponent(filename)}`
 }
 
+/**
+ * 给封面地址追加版本号（换封面后强制刷新缓存）。
+ *
+ * 注意：Meting 的 type=pic 地址本身就带查询串（?server=netease&type=pic&id=...），
+ * 若直接用 `?v=0` 追加，id 会变成 `xxx?v=0`，网易云重定向出
+ * `.../109951165566698811?v=0.jpg` 这种不存在的路径，封面 404。
+ * 所以已有查询串时必须用 & 连接。
+ */
+export function withCoverVersion(url: string, version?: number | null): string {
+  if (!url) return url
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}v=${version || 0}`
+}
+
 export function getLyrics(filename: string): Promise<string> {
   return api.get(`/music/lyrics/${encodeURIComponent(filename)}`, { responseType: 'text' })
     .then(r => typeof r.data === 'string' ? r.data : '').catch(() => '')

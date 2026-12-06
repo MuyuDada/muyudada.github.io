@@ -38,9 +38,10 @@ const currentTime = ref(0)
 const duration = ref(0)
 const showList = ref(false)
 
-// 音量控制
-const volume = ref(Number(localStorage.getItem('music_volume') ?? 0.7))
-const isMuted = ref(false)
+// 音量控制（持久化到 localStorage；若上次被拖到 0，重进页面会真的没声音）
+const storedVolume = Number(localStorage.getItem('music_volume') ?? 0.7)
+const volume = ref(Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : 0.7)
+const isMuted = ref(volume.value === 0)
 
 function setVolume(v: number) {
   volume.value = Math.min(1, Math.max(0, v))
@@ -206,6 +207,23 @@ function seek(e: Event) {
   }
 }
 
+/**
+ * 播放 / 暂停。
+ *
+ * 真正的 play/pause 由 watch(store.isPlaying) 驱动，但那是下一轮微任务；
+ * iOS Safari 对手势之后异步调用 play() 卡得很严，会被直接拒绝且静默失败。
+ * 所以在同一个手势任务里再同步补一次，桌面端重复调用也无害。
+ */
+function onTogglePlay() {
+  store.togglePlay()
+  if (!audio.value) return
+  if (store.isPlaying) {
+    audio.value.play().catch(() => {})
+  } else {
+    audio.value.pause()
+  }
+}
+
 // 音频可视化：连接 AudioContext + 播放时自动恢复
 const { connect, disconnect, resume: resumeCtx } = useAudioAnalyzer()
 onMounted(() => {
@@ -322,7 +340,7 @@ watch(() => store.isPlaying, (p) => { if (p) resumeCtx() })
         class="h-9 w-9 rounded-full shadow-md"
         aria-label="播放/暂停"
         :disabled="store.isEmpty"
-        @click="store.togglePlay()"
+        @click="onTogglePlay()"
       >
         <Play v-if="!store.isPlaying" class="h-4 w-4 translate-x-0.5" />
         <Pause v-else class="h-4 w-4" />
@@ -424,7 +442,7 @@ watch(() => store.isPlaying, (p) => { if (p) resumeCtx() })
     <audio
       ref="audio"
       :src="currentSrc"
-      preload="none"
+      preload="metadata"
       @timeupdate="onTimeUpdate"
       @loadedmetadata="onLoadedMetadata"
       @ended="onEnded"
