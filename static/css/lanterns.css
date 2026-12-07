@@ -1,0 +1,242 @@
+/* 春节灯笼挂件（根目录旧主页）
+   与 /jianjie/ 的 SpringLanterns.vue 同一套样式，区别：
+   - 主题选择器用本项目旧主页的 [data-theme="Dark"]
+   - 原 deng.css 只有 -webkit-animation 和 @-moz-keyframes，这里补全标准关键帧
+   - 原 z-index: 9999 会盖住顶栏，降到 15
+   - 默认隐藏，由 static/js/lanterns.js 按「春节期间」判断后挂上 */
+
+.muyu-lanterns[hidden] {
+	display: none !important;
+}
+
+.muyu-lanterns .deng-box,
+.muyu-lanterns .deng-box1 {
+	position: fixed;
+	top: -30px;
+	/* 旧主页 header 是 z-index: 20、音乐卡片 50、图标行 40，灯笼若用 15 会被
+	   这些内容切掉半截。提到 60 让灯笼完整盖在内容之上（挡就挡着），
+	   交互时再由下面的 :has() 规则把 header 顶上去。
+	   页面上还有个 #fps 标签是 z-index: 1919810，仍然浮在灯笼之上。 */
+	z-index: 60;
+	pointer-events: none;
+	transition: opacity 0.45s ease;
+}
+
+/* 贴边挂。旧主页内容比 /jianjie/ 满（header 从 436px 铺到 1292px），
+   灯笼会压住头像边缘和音乐卡片的「≡」按钮 —— 这是刻意的取舍：
+   节日装饰本来就该有存在感，压住一点边角没关系。
+   灯笼带 pointer-events: none，被压住的按钮照样能点。 */
+.muyu-lanterns .deng-box {
+	left: 5px;
+}
+
+/* 右侧灯笼下移错落：右上角有主题切换等按钮，贴顶挂会和按钮压在一起 */
+.muyu-lanterns .deng-box1 {
+	right: 5px;
+	top: 34px;
+}
+
+.muyu-lanterns .deng {
+	position: relative;
+	width: 120px;
+	height: 90px;
+	margin: 50px;
+	background: rgba(216, 0, 15, 0.8);
+	border-radius: 50% 50%;
+	transform-origin: 50% -100px;
+	animation: muyu-lantern-swing 3s infinite ease-in-out;
+	box-shadow: -5px 5px 50px 4px rgba(250, 108, 0, 1);
+}
+
+/* 左右两个灯笼摆动周期错开，看起来才自然 */
+.muyu-lanterns .deng-box1 .deng {
+	animation-duration: 5s;
+	box-shadow: -5px 5px 30px 4px rgba(252, 144, 61, 1);
+}
+
+.muyu-lanterns .deng-a {
+	width: 100px;
+	height: 90px;
+	background: rgba(216, 0, 15, 0.1);
+	margin: 12px 8px 8px 10px;
+	border-radius: 50% 50%;
+	border: 2px solid #dc8f03;
+}
+
+.muyu-lanterns .deng-b {
+	width: 45px;
+	height: 90px;
+	background: rgba(216, 0, 15, 0.1);
+	margin: -2px 8px 8px 26px;
+	border-radius: 50% 50%;
+	border: 2px solid #dc8f03;
+}
+
+.muyu-lanterns .deng-t {
+	font-family: 华文行楷, 'STXingkai', KaiTi, Arial, sans-serif;
+	font-size: 1.5rem;
+	color: #ffa500;
+	font-weight: bold;
+	line-height: 42px;
+	text-align: center;
+	width: 25px;
+	margin: 0 auto;
+}
+
+.muyu-lanterns .xian {
+	position: absolute;
+	top: -20px;
+	left: 60px;
+	width: 2px;
+	height: 20px;
+	background: #dc8f03;
+}
+
+/* 右侧灯笼整体下移了 64px，吊绳跟着加长，仍然从视口顶部垂下来 */
+.muyu-lanterns .deng-box1 .xian {
+	top: -84px;
+	height: 84px;
+}
+
+.muyu-lanterns .shui-a {
+	position: relative;
+	width: 5px;
+	height: 20px;
+	margin: -5px 0 0 59px;
+	transform-origin: 50% -45px;
+	animation: muyu-lantern-swing 4s infinite ease-in-out;
+	background: #ffa500;
+	border-radius: 0 0 5px 5px;
+}
+
+.muyu-lanterns .shui-b {
+	position: absolute;
+	top: 14px;
+	left: -2px;
+	width: 10px;
+	height: 10px;
+	background: #dc8f03;
+	border-radius: 50%;
+}
+
+.muyu-lanterns .shui-c {
+	position: absolute;
+	top: 18px;
+	left: -2px;
+	width: 10px;
+	height: 35px;
+	background: #ffa500;
+	border-radius: 0 0 0 5px;
+}
+
+.muyu-lanterns .deng::before {
+	position: absolute;
+	top: -7px;
+	left: 29px;
+	height: 12px;
+	width: 60px;
+	content: ' ';
+	display: block;
+	z-index: 2;
+	border-radius: 5px 5px 0 0;
+	border: solid 1px #dc8f03;
+	background: linear-gradient(to right, #dc8f03, #ffa500, #dc8f03, #ffa500, #dc8f03);
+}
+
+.muyu-lanterns .deng::after {
+	position: absolute;
+	bottom: -7px;
+	left: 10px;
+	height: 12px;
+	width: 60px;
+	content: ' ';
+	display: block;
+	margin-left: 20px;
+	border-radius: 0 0 5px 5px;
+	border: solid 1px #dc8f03;
+	background: linear-gradient(to right, #dc8f03, #ffa500, #dc8f03, #ffa500, #dc8f03);
+}
+
+@keyframes muyu-lantern-swing {
+	0% {
+		transform: rotate(-10deg);
+	}
+
+	50% {
+		transform: rotate(10deg);
+	}
+
+	100% {
+		transform: rotate(-10deg);
+	}
+}
+
+/* 窄屏整体缩小并贴边；右灯笼继续下移避开右上角按钮 */
+@media (max-width: 768px) {
+	.muyu-lanterns .deng-box {
+		top: -34px;
+		left: -34px;
+		transform: scale(0.62);
+		transform-origin: top left;
+	}
+
+	.muyu-lanterns .deng-box1 {
+		top: 46px;
+		right: -34px;
+		transform: scale(0.62);
+		transform-origin: top right;
+	}
+
+	/* 吊绳按缩放比例加长，视觉上仍从视口顶部垂下来 */
+	.muyu-lanterns .deng-box1 .xian {
+		top: -124px;
+		height: 124px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.muyu-lanterns .deng,
+	.muyu-lanterns .shui-a {
+		animation: none;
+	}
+}
+
+/* ---------- 被灯笼压住的区块：交互时浮到灯笼之上 ----------
+   灯笼 z-index: 60 会盖住 header 右上的音乐卡片。
+   但 header 自己是 z-index: 20 的层叠上下文，子元素再高的 z-index 也顶不过灯笼，
+   所以只能用 :has() 在「鼠标进入音乐卡片」时把 header 整体抬到 70。
+   灯笼 pointer-events: none，即使被盖住，点击也照样穿透到下面的按钮。
+   不支持 :has() 的旧浏览器会退化成「灯笼一直挡着」，功能不受影响。 */
+header:has(.music-card:hover),
+header:has(.music-card:focus-within) {
+	z-index: 70;
+}
+
+/* ---------- 页脚开关 ---------- */
+.footer-lantern {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+	border: 0;
+	background: none;
+	padding: 0;
+	color: inherit;
+	font: inherit;
+	line-height: inherit;
+	cursor: pointer;
+	opacity: 0.55;
+	transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.footer-lantern.is-on {
+	opacity: 1;
+	color: #e0453f;
+}
+
+.footer-lantern:hover,
+.footer-lantern:focus-visible {
+	opacity: 1;
+	color: #e0453f;
+	outline: none;
+}
