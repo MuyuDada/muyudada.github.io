@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import AvatarCore from '@/components/layout/AvatarCore.vue'
 import BackgroundLayer from '@/components/layout/BackgroundLayer.vue'
 import GalaxyBackground from '@/components/layout/GalaxyBackground.vue'
+import SpringLanterns from '@/components/layout/SpringLanterns.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import PetSwitcher from '@/components/layout/PetSwitcher.vue'
 import CRTShutdown from '@/components/layout/CRTShutdown.vue'
@@ -15,6 +16,7 @@ import { HeatmapPanel, LanguagePanel } from '@/components/heatmap'
 import { useMusicStore } from '@/stores/music'
 import { useThemeStore } from '@/stores/theme'
 import { usePetEnvStore } from '@/stores/petEnv'
+import { useLanternStore } from '@/stores/lantern'
 import { useAudioAnalyzer } from '@/composables/useAudioAnalyzer'
 import { CalendarMonth, TodayCard, UpcomingHolidays, TodoList } from '@/components/calendar'
 import { MusicVinyl, MusicControls } from '@/components/music'
@@ -42,6 +44,7 @@ const router = useRouter()
 const musicStore = useMusicStore()
 const theme = useThemeStore()
 const petEnv = usePetEnvStore()
+const lantern = useLanternStore()
 const showCRT = ref(false)
 
 function onPetRage() {
@@ -262,6 +265,11 @@ onBeforeUnmount(() => {
       :current-index="backgroundIndex"
       :outgoing-index="outgoingBackgroundIndex"
     />
+    <!-- 春节灯笼：纯装饰，pointer-events: none，不挡任何交互；展开态淡出让位。
+         春节期间默认显示，其余时间默认隐藏，开关在页脚。 -->
+    <Transition name="lantern-fade">
+      <SpringLanterns v-if="lantern.enabled" :dimmed="isExpanded" />
+    </Transition>
     <!-- 睁眼动画（仅亮色；图层在背景之上、内容之下，不遮挡内容） -->
     <img v-if="showEye" :src="eyeSrc" :class="['rage-eye', { sharp: eyeSharp }]" alt="" aria-hidden="true" />
     <ThemeToggle />
@@ -691,6 +699,17 @@ onBeforeUnmount(() => {
 }
 .fade-enter-from,
 .fade-leave-to {
+  opacity: 0;
+}
+
+/* 灯笼开关时的淡入淡出（灯笼自身是 fixed 定位，只过渡透明度） */
+.lantern-fade-enter-active,
+.lantern-fade-leave-active {
+  transition: opacity 0.45s ease;
+}
+
+.lantern-fade-enter-from,
+.lantern-fade-leave-to {
   opacity: 0;
 }
 

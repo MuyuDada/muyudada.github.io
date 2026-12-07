@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-07T01:44:28",
+  "generated": "2026-12-07T16:18:57",
   "source": "https://github.com/MuyuDada?tab=repositories&per_page=100",
   "username": "MuyuDada",
-  "repoTotal": 23,
+  "repoTotal": 24,
   "items": [
     {
       "name": "JavaScript",
@@ -38,6 +38,11 @@
       "name": "Python",
       "repoCount": 1,
       "color": "#3572A5"
+    },
+    {
+      "name": "Rust",
+      "repoCount": 1,
+      "color": "#dea584"
     },
     {
       "name": "Shell",

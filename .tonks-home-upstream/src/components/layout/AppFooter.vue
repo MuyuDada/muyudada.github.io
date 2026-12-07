@@ -1,3 +1,10 @@
+<script setup lang="ts">
+import { useLanternStore } from '@/stores/lantern'
+
+// 春节灯笼开关：春节期间默认开启，手动切换后以手动为准
+const lantern = useLanternStore()
+</script>
+
 <template>
   <footer class="app-footer" aria-label="网站备案信息">
     <div class="app-footer__content">
@@ -6,6 +13,18 @@
       <a href="https://icp.gov.moe/?keyword=20266619" target="_blank" rel="noopener noreferrer" title="萌 ICP 备 20266619 号">
         萌ICP备20266619号
       </a>
+      <span class="app-footer__divider" aria-hidden="true">·</span>
+      <button
+        type="button"
+        class="app-footer__lantern"
+        :class="{ 'is-on': lantern.enabled }"
+        :aria-pressed="lantern.enabled"
+        :title="lantern.enabled ? '关闭春节灯笼' : '打开春节灯笼'"
+        @click="lantern.toggle()"
+      >
+        <span aria-hidden="true">🏮</span>
+        <span>灯笼</span>
+      </button>
     </div>
   </footer>
 </template>
@@ -38,7 +57,8 @@
   font-size: 9px;
   letter-spacing: 0.035em;
   line-height: 1.3;
-  opacity: 0.2;
+  /* 0.2 几乎看不见；页脚现在有可点的灯笼开关，抬到 0.3 保证能找到 */
+  opacity: 0.3;
   pointer-events: auto;
   transition:
     opacity 220ms ease,
@@ -64,6 +84,37 @@
 
 .app-footer a:hover,
 .app-footer a:focus-visible {
+  color: hsl(var(--primary));
+  outline: none;
+}
+
+/* 春节灯笼开关：关闭态淡出，开启态高亮 */
+.app-footer__lantern {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  opacity: 0.55;
+  transition:
+    opacity 160ms ease,
+    color 160ms ease;
+}
+
+.app-footer__lantern.is-on {
+  opacity: 1;
+  color: hsl(var(--primary));
+}
+
+.app-footer__lantern:hover,
+.app-footer__lantern:focus-visible {
+  opacity: 1;
   color: hsl(var(--primary));
   outline: none;
 }
